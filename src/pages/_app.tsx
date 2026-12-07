@@ -1,4 +1,7 @@
 import { AppPropsWithLayout } from "../types"
+// Pretendard split into unicode-range chunks, so a page downloads only the
+// glyphs it uses instead of every weight of the full Hangul set.
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css"
 import { Hydrate, QueryClientProvider } from "@tanstack/react-query"
 import { RootLayout } from "src/layouts"
 import { queryClient } from "src/libs/react-query"

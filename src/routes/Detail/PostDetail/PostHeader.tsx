@@ -45,6 +45,8 @@ const PostHeader: React.FC<Props> = ({ data }) => {
                 src={data.thumbnail}
                 css={{ objectFit: "cover" }}
                 fill
+                priority
+                sizes="(max-width: 768px) 100vw, 896px"
                 alt={data.title}
               />
             </div>

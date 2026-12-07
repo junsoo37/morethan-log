@@ -1,25 +1,27 @@
 import { useEffect } from "react"
-import mermaid from "mermaid"
 
 const useMermaidEffect = () => {
   useEffect(() => {
-    mermaid.initialize({
-      startOnLoad: true,
-    })
     if (!document) return
     const elements: HTMLCollectionOf<Element> =
       document.getElementsByClassName("language-mermaid")
-    if (!elements) return
+    // mermaid is ~250 KB gzipped, so only posts with a diagram download it.
+    if (!elements.length) return
 
-    for (let i = 0; i < elements.length; i++) {
-      mermaid.render(
-        "mermaid" + i,
-        elements[i].textContent || "",
-        (svgCode: string) => {
-          elements[i].innerHTML = svgCode
-        }
-      )
-    }
+    import("mermaid").then(({ default: mermaid }) => {
+      mermaid.initialize({
+        startOnLoad: true,
+      })
+      for (let i = 0; i < elements.length; i++) {
+        mermaid.render(
+          "mermaid" + i,
+          elements[i].textContent || "",
+          (svgCode: string) => {
+            elements[i].innerHTML = svgCode
+          }
+        )
+      }
+    })
   }, [])
 
   return
