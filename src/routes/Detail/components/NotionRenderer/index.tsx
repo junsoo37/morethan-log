@@ -2,6 +2,10 @@ import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
 import { ExtendedRecordMap } from "notion-types"
+// Imported statically so the post body is in the server HTML for crawlers that
+// don't run JavaScript (most AI search bots, Naver's Yeti) and is ready on the
+// client at hydration.
+import { NotionRenderer as _NotionRenderer } from "react-notion-x"
 import useScheme from "src/hooks/useScheme"
 
 // core styles shared by all of react-notion-x (required)
@@ -15,12 +19,6 @@ import "prismjs/themes/prism-tomorrow.css"
 import "katex/dist/katex.min.css"
 import { FC } from "react"
 import styled from "@emotion/styled"
-
-// Rendered on the server so crawlers that don't run JavaScript (most AI search
-// bots, Naver's Yeti) receive the post body in the HTML.
-const _NotionRenderer = dynamic(() =>
-  import("react-notion-x").then((m) => m.NotionRenderer)
-)
 
 const Code = dynamic(() =>
   import("react-notion-x/build/third-party/code").then(async (m) => {
