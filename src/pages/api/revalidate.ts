@@ -11,7 +11,10 @@ export default async function handler(
   res: NextApiResponse
 ) {
   const { secret, path } = req.query
-  if (secret !== process.env.TOKEN_FOR_REVALIDATE) {
+  const token = process.env.TOKEN_FOR_REVALIDATE
+  // Rejects every request when no token is configured; otherwise a request
+  // without `secret` would match the unset value and pass.
+  if (!token || secret !== token) {
     return res.status(401).json({ message: "Invalid token" })
   }
 
