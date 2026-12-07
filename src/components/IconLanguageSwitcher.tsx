@@ -9,19 +9,21 @@ const ToggleLanguageSwitcher = () => {
   const posts = usePostsQuery();
   const [isEnglish, setEnglish] = useState(false);
 
+  const slug = router.query.slug;
+  const post =
+    typeof slug === 'string' ? posts.find((p) => p.slug === slug) : undefined;
+
   useEffect(() => {
-    // Ensure that the language switcher detects the current language on initial load
-    setEnglish(router.locale === 'en');
-  }, [router.locale]);
+    // A post's language comes from the post itself: "/x-en" is English even
+    // though it is served without the "/en" prefix.
+    setEnglish(post ? post.language === 'en' : router.locale === 'en');
+  }, [post, router.locale]);
 
   const toggleLanguage = () => {
     const newLanguage = isEnglish ? 'ko' : 'en';
 
     // On a post with a translation, open the translated post rather than
     // the same post under the other locale prefix.
-    const slug = router.query.slug;
-    const post =
-      typeof slug === 'string' && posts.find((p) => p.slug === slug);
     const twinSlug = post && findTwinSlug(post, posts);
     if (twinSlug) {
       router.push(`/${twinSlug}`, undefined, { locale: newLanguage });
