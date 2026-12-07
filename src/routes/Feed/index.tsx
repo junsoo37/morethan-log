@@ -5,6 +5,7 @@ import { FeedHeader } from "./FeedHeader"
 import Footer from "./Footer"
 import styled from "@emotion/styled"
 import TagList from "./TagList"
+import MobileFeedControls from "./MobileFeedControls"
 import MobileProfileCard from "./MobileProfileCard"
 import ProfileCard from "./ProfileCard"
 import ContactCard from "./ContactCard"
@@ -33,11 +34,11 @@ const Feed: React.FC<Props> = () => {
             visible header already shows the blog name. */}
         <h1 className="visually-hidden">{CONFIG.blog.title}</h1>
         <MobileProfileCard />
-        <SearchInput value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="tags">
-          <TagList />
+        <MobileFeedControls q={q} onChangeQ={setQ} />
+        <div className="desktop-only">
+          <SearchInput value={q} onChange={(e) => setQ(e.target.value)} />
+          <FeedHeader />
         </div>
-        <FeedHeader />
         <PostList q={q} />
         <div className="footer">
           <Footer />
@@ -108,11 +109,11 @@ const StyledWrapper = styled.div`
       grid-column: span 7 / span 7;
     }
 
-    > .tags {
-      display: block;
+    > .desktop-only {
+      display: none;
 
       @media (min-width: 1024px) {
-        display: none;
+        display: block;
       }
     }
 

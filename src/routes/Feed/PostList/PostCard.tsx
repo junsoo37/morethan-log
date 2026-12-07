@@ -56,7 +56,7 @@ const StyledWrapper = styled(Link)`
   article {
     overflow: hidden;
     position: relative;
-    margin-bottom: 1rem;
+    margin-bottom: 1.75rem;
     border-radius: 1rem;
     background-color: ${({ theme }) =>
       theme.scheme === "light" ? "white" : theme.colors.gray4};
@@ -65,7 +65,7 @@ const StyledWrapper = styled(Link)`
     transition-duration: 300ms;
 
     @media (min-width: 768px) {
-      margin-bottom: 1.5rem;
+      margin-bottom: 2rem;
     }
 
     :hover {
