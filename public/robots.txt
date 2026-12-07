@@ -1,9 +1,8 @@
-# *
+# Search engines and AI crawlers (Googlebot, Yeti, Bingbot, GPTBot,
+# OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, ...) are all
+# welcome under this rule.
 User-agent: *
 Allow: /
+Disallow: /api/
 
-# Host
-Host: https://morethan-log.vercel.app
-
-# Sitemaps
-Sitemap: https://morethan-log.vercel.app/sitemap.xml
+Sitemap: https://www.junsoor.com/sitemap.xml

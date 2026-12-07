@@ -3,9 +3,10 @@ import { CONFIG } from "site.config"
 
 class MyDocument extends Document {
   render() {
+    const lang = this.props.__NEXT_DATA__.props?.pageProps?.lang ?? "ko"
     return (
       // Pages pass their content language ("ko" | "en") as the `lang` prop.
-      <Html lang={this.props.__NEXT_DATA__.props?.pageProps?.lang ?? "ko"}>
+      <Html lang={lang}>
         <Head>
           <link rel="icon" href="/favicon.ico" />
           <link
@@ -17,7 +18,7 @@ class MyDocument extends Document {
             rel="alternate"
             type="application/rss+xml"
             title="RSS 2.0"
-            href="/feed"
+            href={lang === "en" ? "/en/feed.xml" : "/feed.xml"}
           ></link>
           {/* google search console */}
           {CONFIG.googleSearchConsole.enable === true && (
