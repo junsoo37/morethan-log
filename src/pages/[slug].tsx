@@ -77,7 +77,7 @@ export const getStaticProps: GetStaticProps = async (context) => {
     lang: postDetail.language ?? "ko",
     description:
       postDetail.summary ||
-      getPostExcerpt(recordMap, idToUuid(postDetail.id)),
+      getPostExcerpt(recordMap, idToUuid(postDetail.id.replace(/-/g, ""))),
     twinSlug: findTwinSlug(postDetail, detailPosts),
   }
 
@@ -108,7 +108,8 @@ const DetailPage: NextPageWithLayout<Props> = ({
   ).toISOString()
   const url = postUrl(post.slug)
   const image = post.thumbnail ? previewImageUrl(post.thumbnail) : undefined
-  const isPost = post.type[0] === "Post"
+  const isProfile = post.slug === "about"
+  const isPost = post.type[0] === "Post" && !isProfile
   const author = post.author?.[0]?.name
 
   const alternates: MetaAlternate[] = []
@@ -122,7 +123,14 @@ const DetailPage: NextPageWithLayout<Props> = ({
     )
   }
 
-  const jsonLd = isPost
+  const jsonLd = isProfile
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        url,
+        mainEntity: authorPerson(author),
+      }
+    : isPost
     ? {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
@@ -135,13 +143,6 @@ const DetailPage: NextPageWithLayout<Props> = ({
         url,
         mainEntityOfPage: url,
         author: authorPerson(author),
-      }
-    : post.slug === "about"
-    ? {
-        "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        url,
-        mainEntity: authorPerson(author),
       }
     : undefined
 

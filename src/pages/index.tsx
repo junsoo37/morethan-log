@@ -40,6 +40,7 @@ const FeedPage: NextPageWithLayout<Props> = ({ lang }) => {
     description: CONFIG.blog.description,
     type: "website" as const,
     url: lang === "en" ? englishUrl : koreanUrl,
+    image: `${CONFIG.link}${CONFIG.profile.image}`,
     lang,
     alternates: [
       { hrefLang: "ko", href: koreanUrl },

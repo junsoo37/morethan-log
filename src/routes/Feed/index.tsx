@@ -9,6 +9,7 @@ import MobileProfileCard from "./MobileProfileCard"
 import ProfileCard from "./ProfileCard"
 import ContactCard from "./ContactCard"
 import PostList from "./PostList"
+import { CONFIG } from "site.config"
 
 const HEADER_HEIGHT = 73
 
@@ -28,6 +29,9 @@ const Feed: React.FC<Props> = () => {
         <TagList />
       </div>
       <div className="mid">
+        {/* The page's main heading for crawlers and screen readers; the
+            visible header already shows the blog name. */}
+        <h1 className="visually-hidden">{CONFIG.blog.title}</h1>
         <MobileProfileCard />
         <SearchInput value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="tags">
@@ -89,6 +93,16 @@ const StyledWrapper = styled.div`
 
   > .mid {
     grid-column: span 12 / span 12;
+
+    > .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
 
     @media (min-width: 1024px) {
       grid-column: span 7 / span 7;
