@@ -54,6 +54,9 @@ export const getPosts = async () => {
       properties.createdTime = new Date(
         blockValue?.created_time
       ).toString()
+      properties.lastEditedTime = new Date(
+        blockValue?.last_edited_time ?? blockValue?.created_time
+      ).toISOString()
       properties.fullWidth =
         (blockValue?.format as any)?.page_full_width ?? false
 

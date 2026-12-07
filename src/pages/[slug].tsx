@@ -10,6 +10,15 @@ import { queryKey } from "src/constants/queryKey"
 import { dehydrate, QueryClient } from "@tanstack/react-query"
 import usePostQuery from "src/hooks/usePostQuery"
 import { FilterPostsOptions } from "src/libs/utils/notion/filterPosts"
+import { getPostExcerpt } from "src/libs/utils/notion/getPostExcerpt"
+import {
+  authorPerson,
+  findTwinSlug,
+  postUrl,
+  previewImageUrl,
+} from "src/libs/utils/seo"
+import { MetaAlternate } from "src/components/MetaConfig"
+import { idToUuid } from "notion-utils"
 
 export const maxDuration = 30;
 
@@ -63,33 +72,91 @@ export const getStaticProps: GetStaticProps = async (context) => {
     recordMap,
   }))
 
+  const props: Props = {
+    dehydratedState: dehydrate(queryClient),
+    lang: postDetail.language ?? "ko",
+    description:
+      postDetail.summary ||
+      getPostExcerpt(recordMap, idToUuid(postDetail.id)),
+    twinSlug: findTwinSlug(postDetail, detailPosts),
+  }
+
   return {
-    props: {
-      dehydratedState: dehydrate(queryClient),
-    },
+    props,
     revalidate: CONFIG.revalidateTime,
   }
 }
 
-const DetailPage: NextPageWithLayout = () => {
+type Props = {
+  dehydratedState: unknown
+  lang: string
+  description: string
+  twinSlug: string | null
+}
+
+const DetailPage: NextPageWithLayout<Props> = ({
+  lang,
+  description,
+  twinSlug,
+}) => {
   const post = usePostQuery()
 
   if (!post) return <CustomError />
 
-  const image =
-    post.thumbnail ??
-    CONFIG.ogImageGenerateURL ??
-    `${CONFIG.ogImageGenerateURL}/${encodeURIComponent(post.title)}.png`
+  const date = new Date(
+    post.date?.start_date || post.createdTime || ""
+  ).toISOString()
+  const url = postUrl(post.slug)
+  const image = post.thumbnail ? previewImageUrl(post.thumbnail) : undefined
+  const isPost = post.type[0] === "Post"
+  const author = post.author?.[0]?.name
 
-  const date = post.date?.start_date || post.createdTime || ""
+  const alternates: MetaAlternate[] = []
+  if (twinSlug) {
+    const twinUrl = postUrl(twinSlug)
+    const koreanUrl = lang === "ko" ? url : twinUrl
+    alternates.push(
+      { hrefLang: lang, href: url },
+      { hrefLang: lang === "ko" ? "en" : "ko", href: twinUrl },
+      { hrefLang: "x-default", href: koreanUrl }
+    )
+  }
+
+  const jsonLd = isPost
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: post.title,
+        description,
+        image,
+        datePublished: date,
+        dateModified: post.lastEditedTime,
+        inLanguage: lang,
+        url,
+        mainEntityOfPage: url,
+        author: authorPerson(author),
+      }
+    : post.slug === "about"
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        url,
+        mainEntity: authorPerson(author),
+      }
+    : undefined
 
   const meta = {
     title: post.title,
-    date: new Date(date).toISOString(),
-    image: image,
-    description: post.summary || "",
-    type: post.type[0],
-    url: `${CONFIG.link}/${post.slug}`,
+    description,
+    type: isPost ? ("article" as const) : ("website" as const),
+    url,
+    lang,
+    date,
+    modified: post.lastEditedTime,
+    image,
+    author,
+    alternates,
+    jsonLd,
   }
 
   return (

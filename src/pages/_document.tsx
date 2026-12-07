@@ -4,7 +4,8 @@ import { CONFIG } from "site.config"
 class MyDocument extends Document {
   render() {
     return (
-      <Html lang={CONFIG.lang}>
+      // Pages pass their content language ("ko" | "en") as the `lang` prop.
+      <Html lang={this.props.__NEXT_DATA__.props?.pageProps?.lang ?? "ko"}>
         <Head>
           <link rel="icon" href="/favicon.ico" />
           <link
