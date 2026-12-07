@@ -10,7 +10,7 @@ import { escapeXml } from "src/libs/utils/xml"
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const posts = filterPosts(await getPosts(), {
     acceptStatus: ["Public", "PublicOnDetail"],
-    acceptType: ["Post", "Page"],
+    acceptType: ["Paper", "Post", "Page"],
   })
 
   const homeAlternates = [

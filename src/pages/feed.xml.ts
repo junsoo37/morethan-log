@@ -1,25 +1,42 @@
 import { GetServerSideProps } from "next"
 import { CONFIG } from "site.config"
-import { getPosts } from "src/apis"
+import { idToUuid } from "notion-utils"
+import { getPosts, getRecordMap } from "src/apis"
+import { getPostParagraphs } from "src/libs/utils/notion/getPostExcerpt"
 import { filterPosts } from "src/libs/utils/notion"
 import { postUrl } from "src/libs/utils/seo"
 import { escapeXml } from "src/libs/utils/xml"
 
+// The feed lists the latest posts only; the sitemap lists every post.
+const FEED_SIZE = 20
+
 // RSS 2.0 feed per language: /feed.xml lists Korean posts, /en/feed.xml
 // English ones. Built per request and cached at the edge, like the sitemap.
+// Items carry the full post text, which Naver asks of feeds it indexes.
 export const getServerSideProps: GetServerSideProps = async ({
   res,
   locale,
 }) => {
   const lang = locale === "en" ? "en" : "ko"
-  const posts = filterPosts(await getPosts()).filter(
-    (post) => (post.language ?? "ko") === lang
+  const posts = filterPosts(await getPosts())
+    .filter((post) => (post.language ?? "ko") === lang)
+    .slice(0, FEED_SIZE)
+  const bodies = await Promise.all(
+    posts.map(async (post) => {
+      const recordMap = await getRecordMap(post.id)
+      return getPostParagraphs(
+        recordMap,
+        idToUuid(post.id.replace(/-/g, ""))
+      )
+        .map((paragraph) => `<p>${escapeXml(paragraph)}</p>`)
+        .join("")
+    })
   )
   const siteUrl = lang === "en" ? `${CONFIG.link}/en` : CONFIG.link
   const feedUrl = `${siteUrl}/feed.xml`
 
   const items = posts
-    .map((post) => {
+    .map((post, index) => {
       const url = postUrl(post.slug)
       const published = new Date(
         post.date?.start_date || post.createdTime
@@ -29,8 +46,8 @@ export const getServerSideProps: GetServerSideProps = async ({
 <link>${escapeXml(url)}</link>
 <guid isPermaLink="true">${escapeXml(url)}</guid>
 <pubDate>${published}</pubDate>${
-        post.summary
-          ? `\n<description>${escapeXml(post.summary)}</description>`
+        bodies[index]
+          ? `\n<description>${escapeXml(bodies[index])}</description>`
           : ""
       }${(post.tags ?? [])
         .map((tag) => `\n<category>${escapeXml(tag)}</category>`)

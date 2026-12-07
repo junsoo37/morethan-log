@@ -9,7 +9,32 @@ const TEXT_BLOCK_TYPES = new Set([
   "numbered_list",
 ])
 
+const HEADING_BLOCK_TYPES = new Set(["header", "sub_header", "sub_sub_header"])
+
 const unwrap = (block: any) => block?.value?.value ?? block?.value
+
+/**
+ * Returns the text of a post's top-level text and heading blocks, one string
+ * per block, in page order. Images, embeds and nested blocks are skipped.
+ */
+export const getPostParagraphs = (
+  recordMap: ExtendedRecordMap,
+  pageId: string
+) => {
+  const page = unwrap(recordMap.block[pageId])
+  const childIds: string[] = page?.content ?? []
+
+  return childIds
+    .map((id) => unwrap(recordMap.block[id]))
+    .filter(
+      (block) =>
+        block &&
+        (TEXT_BLOCK_TYPES.has(block.type) ||
+          HEADING_BLOCK_TYPES.has(block.type))
+    )
+    .map((block) => getTextContent(block.properties?.title).trim())
+    .filter(Boolean)
+}
 
 /**
  * Returns the opening text of a post, cut at a word boundary near `maxLength`.

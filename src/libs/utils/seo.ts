@@ -24,10 +24,18 @@ export const postUrl = (slug: string) => `${CONFIG.link}/${slug}`
 export const previewImageUrl = (src: string) =>
   `${CONFIG.link}/_next/image?url=${encodeURIComponent(src)}&w=1200&q=75`
 
-export const authorPerson = (name?: string) => ({
+/**
+ * The blog's author as one schema.org Person. Every page refers to it by the
+ * same @id and name, so search engines treat all posts as written by the same
+ * person as the /about profile and the linked social profiles.
+ */
+export const authorPerson = () => ({
   "@type": "Person",
-  name: name || CONFIG.profile.name,
+  "@id": `${CONFIG.link}/about#person`,
+  name: "Junsoo Jang",
+  alternateName: ["장준수", CONFIG.profile.name],
   url: postUrl("about"),
+  image: `${CONFIG.link}${CONFIG.profile.image}`,
   sameAs: [
     CONFIG.profile.linkedin &&
       `https://www.linkedin.com/in/${CONFIG.profile.linkedin}`,

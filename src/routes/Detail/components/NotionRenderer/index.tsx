@@ -1,12 +1,14 @@
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
-import { ExtendedRecordMap } from "notion-types"
+import { Block, ExtendedRecordMap } from "notion-types"
+import { defaultMapImageUrl } from "notion-utils"
 // Imported statically so the post body is in the server HTML for crawlers that
 // don't run JavaScript (most AI search bots, Naver's Yeti) and is ready on the
 // client at hydration.
 import { NotionRenderer as _NotionRenderer } from "react-notion-x"
 import useScheme from "src/hooks/useScheme"
+import usePostsQuery from "src/hooks/usePostsQuery"
 
 // core styles shared by all of react-notion-x (required)
 import "react-notion-x/src/styles.css"
@@ -87,8 +89,16 @@ const Modal = dynamic(
   }
 )
 
-const mapPageUrl = (id: string) => {
-  return "https://www.notion.so/" + id.replace(/-/g, "")
+const normalizeId = (id: string) => id.replace(/-/g, "")
+
+// Body images are served from this site through the image optimizer: Notion's
+// image host disallows Googlebot in its robots.txt, and its originals are
+// multi-MB files.
+const mapImageUrl = (url: string | undefined, block: Block) => {
+  const src = defaultMapImageUrl(url, block)
+  return src?.startsWith("https://www.notion.so/image/")
+    ? `/_next/image?url=${encodeURIComponent(src)}&w=1080&q=75`
+    : src
 }
 
 type Props = {
@@ -97,6 +107,15 @@ type Props = {
 
 const NotionRenderer: FC<Props> = ({ recordMap }) => {
   const [scheme] = useScheme()
+  const posts = usePostsQuery()
+
+  // A mention of another post links to that post on this site; other Notion
+  // pages link to Notion.
+  const mapPageUrl = (id: string) => {
+    const post = posts.find((p) => normalizeId(p.id) === normalizeId(id))
+    return post ? `/${post.slug}` : `https://www.notion.so/${normalizeId(id)}`
+  }
+
   return (
     <StyledWrapper>
       <_NotionRenderer
@@ -112,6 +131,7 @@ const NotionRenderer: FC<Props> = ({ recordMap }) => {
           nextLink: Link,
         }}
         mapPageUrl={mapPageUrl}
+        mapImageUrl={mapImageUrl}
       />
     </StyledWrapper>
   )

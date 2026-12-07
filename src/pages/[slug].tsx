@@ -33,7 +33,9 @@ export const getStaticPaths = async () => {
 
   return {
     paths: filteredPost.map((row) => `/${row.slug}`),
-    fallback: true,
+    // Unknown slugs render on the server on first request, so every client
+    // gets the real post HTML or a real 404 instead of an empty 200 shell.
+    fallback: "blocking",
   }
 }
 
@@ -107,10 +109,16 @@ const DetailPage: NextPageWithLayout<Props> = ({
     post.date?.start_date || post.createdTime || ""
   ).toISOString()
   const url = postUrl(post.slug)
-  const image = post.thumbnail ? previewImageUrl(post.thumbnail) : undefined
+  // Notion's last-edited time can precede a publish date set by hand.
+  const modified =
+    post.lastEditedTime && post.lastEditedTime > date
+      ? post.lastEditedTime
+      : date
+  const image = post.thumbnail
+    ? previewImageUrl(post.thumbnail)
+    : `${CONFIG.link}${CONFIG.profile.image}`
   const isProfile = post.slug === "about"
   const isPost = post.type[0] === "Post" && !isProfile
-  const author = post.author?.[0]?.name
 
   const alternates: MetaAlternate[] = []
   if (twinSlug) {
@@ -128,7 +136,7 @@ const DetailPage: NextPageWithLayout<Props> = ({
         "@context": "https://schema.org",
         "@type": "ProfilePage",
         url,
-        mainEntity: authorPerson(author),
+        mainEntity: authorPerson(),
       }
     : isPost
     ? {
@@ -138,11 +146,11 @@ const DetailPage: NextPageWithLayout<Props> = ({
         description,
         image,
         datePublished: date,
-        dateModified: post.lastEditedTime,
+        dateModified: modified,
         inLanguage: lang,
         url,
         mainEntityOfPage: url,
-        author: authorPerson(author),
+        author: authorPerson(),
       }
     : undefined
 
@@ -153,9 +161,9 @@ const DetailPage: NextPageWithLayout<Props> = ({
     url,
     lang,
     date,
-    modified: post.lastEditedTime,
+    modified,
     image,
-    author,
+    author: authorPerson().name,
     alternates,
     jsonLd,
   }

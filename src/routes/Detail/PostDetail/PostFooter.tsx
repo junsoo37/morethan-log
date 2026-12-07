@@ -1,14 +1,24 @@
 import styled from "@emotion/styled"
 import { useRouter } from "next/router"
 import React from "react"
+import usePageLanguage from "src/hooks/usePageLanguage"
 
 type Props = {}
 
 const Footer: React.FC<Props> = () => {
   const router = useRouter()
+  const { language } = usePageLanguage()
   return (
     <StyledWrapper>
-      <a onClick={() => router.push("/")}>← Back</a>
+      <a
+        onClick={() =>
+          router.push(language === "en" ? "/en" : "/", undefined, {
+            locale: false,
+          })
+        }
+      >
+        ← Back
+      </a>
       <a onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
         ↑ Top
       </a>

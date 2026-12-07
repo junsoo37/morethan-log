@@ -14,7 +14,7 @@ type Props = {
 
 const PostCard: React.FC<Props> = ({ data, priority = false }) => {
   return (
-    <StyledWrapper href={`/${data.slug}`}>
+    <StyledWrapper href={`/${data.slug}`} locale={false}>
       <article>
         {data.thumbnail && (
           <div className="thumbnail">

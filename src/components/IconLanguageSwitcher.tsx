@@ -1,32 +1,26 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import styles from './ToggleLanguageSwitcher.module.css';
-import usePostsQuery from 'src/hooks/usePostsQuery';
+import usePageLanguage from 'src/hooks/usePageLanguage';
 import { findTwinSlug } from 'src/libs/utils/seo';
 
 const ToggleLanguageSwitcher = () => {
   const router = useRouter();
-  const posts = usePostsQuery();
+  const { language, post, posts } = usePageLanguage();
   const [isEnglish, setEnglish] = useState(false);
 
-  const slug = router.query.slug;
-  const post =
-    typeof slug === 'string' ? posts.find((p) => p.slug === slug) : undefined;
-
   useEffect(() => {
-    // A post's language comes from the post itself: "/x-en" is English even
-    // though it is served without the "/en" prefix.
-    setEnglish(post ? post.language === 'en' : router.locale === 'en');
-  }, [post, router.locale]);
+    setEnglish(language === 'en');
+  }, [language]);
 
   const toggleLanguage = () => {
     const newLanguage = isEnglish ? 'ko' : 'en';
 
-    // On a post with a translation, open the translated post rather than
-    // the same post under the other locale prefix.
+    // On a post with a translation, open the translated post at its canonical,
+    // unprefixed URL rather than the same post under the other locale prefix.
     const twinSlug = post && findTwinSlug(post, posts);
     if (twinSlug) {
-      router.push(`/${twinSlug}`, undefined, { locale: newLanguage });
+      router.push(`/${twinSlug}`, undefined, { locale: false });
       return;
     }
 

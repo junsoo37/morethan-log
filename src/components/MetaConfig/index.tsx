@@ -31,7 +31,7 @@ const MetaConfig: React.FC<MetaConfigProps> = (props) => {
   return (
     <Head>
       <title>{documentTitle}</title>
-      <meta name="robots" content="follow, index" />
+      <meta name="robots" content="max-image-preview:large" />
       <meta charSet="UTF-8" />
       <meta name="description" content={props.description} />
       <link rel="canonical" href={props.url} />
