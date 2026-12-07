@@ -24,6 +24,8 @@
     "@fortawesome/react-fontawesome": "^0.2.0",
     "@radix-ui/colors": "^1.0.0",
     "@tanstack/react-query": "^4.29.19",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "axios": ">=0.21.1",
     "cookies-next": "^2.1.2",
     "mermaid": "^9.3.0",
