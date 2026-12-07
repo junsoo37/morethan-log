@@ -16,9 +16,10 @@ import "katex/dist/katex.min.css"
 import { FC } from "react"
 import styled from "@emotion/styled"
 
-const _NotionRenderer = dynamic(
-  () => import("react-notion-x").then((m) => m.NotionRenderer),
-  { ssr: false }
+// Rendered on the server so crawlers that don't run JavaScript (most AI search
+// bots, Naver's Yeti) receive the post body in the HTML.
+const _NotionRenderer = dynamic(() =>
+  import("react-notion-x").then((m) => m.NotionRenderer)
 )
 
 const Code = dynamic(() =>
