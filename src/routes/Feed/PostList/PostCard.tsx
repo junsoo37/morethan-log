@@ -8,9 +8,11 @@ import styled from "@emotion/styled"
 
 type Props = {
   data: TPost
+  // The first card's thumbnail is the feed's largest above-the-fold image.
+  priority?: boolean
 }
 
-const PostCard: React.FC<Props> = ({ data }) => {
+const PostCard: React.FC<Props> = ({ data, priority = false }) => {
   return (
     <StyledWrapper href={`/${data.slug}`}>
       <article>
@@ -19,6 +21,8 @@ const PostCard: React.FC<Props> = ({ data }) => {
             <Image
               src={data.thumbnail}
               fill
+              priority={priority}
+              sizes="(max-width: 768px) 100vw, 640px"
               alt={data.title}
               css={{ objectFit: "cover" }}
             />
@@ -28,18 +32,13 @@ const PostCard: React.FC<Props> = ({ data }) => {
           <header className="top">
             <h2>{data.title}</h2>
           </header>
-          <div className="date">
-            <div className="content">
+          <div className="meta">
+            <div className="date">
               {formatDate(
                 data?.date?.start_date || data.createdTime,
                 CONFIG.lang
               )}
             </div>
-          </div>
-          <div className="summary">
-            <p>{data.summary}</p>
-          </div>
-          <div className="tags">
             {data.tags &&
               data.tags.map((tag: string, idx: number) => (
                 <Tag key={idx}>{tag}</Tag>
@@ -57,7 +56,7 @@ const StyledWrapper = styled(Link)`
   article {
     overflow: hidden;
     position: relative;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     border-radius: 1rem;
     background-color: ${({ theme }) =>
       theme.scheme === "light" ? "white" : theme.colors.gray4};
@@ -66,7 +65,7 @@ const StyledWrapper = styled(Link)`
     transition-duration: 300ms;
 
     @media (min-width: 768px) {
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
     }
 
     :hover {
@@ -77,14 +76,15 @@ const StyledWrapper = styled(Link)`
       position: relative;
       width: 100%;
       background-color: ${({ theme }) => theme.colors.gray2};
-      padding-bottom: 66%;
+      // About 2.2:1, so a phone screen holds roughly three cards.
+      padding-bottom: 45%;
 
       @media (min-width: 1024px) {
-        padding-bottom: 50%;
+        padding-bottom: 40%;
       }
     }
     > .content {
-      padding: 1rem;
+      padding: 0.75rem 1rem 0.875rem;
       > .top {
         display: flex;
         flex-direction: column;
@@ -95,7 +95,7 @@ const StyledWrapper = styled(Link)`
           align-items: baseline;
         }
         h2 {
-          margin-bottom: 0.5rem;
+          margin-bottom: 0.25rem;
           font-size: 1.125rem;
           line-height: 1.75rem;
           font-weight: 500;
@@ -108,35 +108,16 @@ const StyledWrapper = styled(Link)`
           }
         }
       }
-      > .date {
+      > .meta {
         display: flex;
-        margin-bottom: 1rem;
         gap: 0.5rem;
         align-items: center;
-        .content {
+        .date {
+          margin-right: 0.25rem;
           font-size: 0.875rem;
           line-height: 1.25rem;
           color: ${({ theme }) => theme.colors.gray10};
-          @media (min-width: 768px) {
-            margin-left: 0;
-          }
         }
-      }
-      > .summary {
-        margin-bottom: 1rem;
-        p {
-          display: none;
-          line-height: 2rem;
-          color: ${({ theme }) => theme.colors.gray11};
-
-          @media (min-width: 768px) {
-            display: block;
-          }
-        }
-      }
-      > .tags {
-        display: flex;
-        gap: 0.5rem;
       }
     }
   }

@@ -10,7 +10,11 @@ type Props = {
 const PostList: React.FC<Props> = ({ q }) => {
   const router = useRouter()
   const data = usePostsQuery()
-  const [filteredPosts, setFilteredPosts] = useState(data)
+  // Filtered by language from the first render, so the server HTML of "/"
+  // and "/en" lists only that language's posts.
+  const [filteredPosts, setFilteredPosts] = useState(() =>
+    data.filter((post) => post && post.language === router.locale)
+  )
 
   const currentTag = `${router.query.tag || ``}` || undefined
   const currentOrder = `${router.query.order || ``}` || "desc"
@@ -53,8 +57,8 @@ const PostList: React.FC<Props> = ({ q }) => {
         {!filteredPosts.length && (
           <p className="text-gray-500 dark:text-gray-300">Nothing! 😺</p>
         )}
-        {filteredPosts.map((post) => (
-          <PostCard key={post.id} data={post} />
+        {filteredPosts.map((post, idx) => (
+          <PostCard key={post.id} data={post} priority={idx === 0} />
         ))}
       </div>
     </>
