@@ -66,6 +66,13 @@ const Collection = dynamic(() =>
     (m) => m.Collection
   )
 )
+
+// react-notion-x also renders a post's own database properties (thumbnail,
+// tags, ...) through Collection, above the body. They are hidden on the page
+// and their server and client markup differ, which breaks hydration, so
+// only real inline databases are rendered.
+const CollectionBlock: typeof Collection = (props: any) =>
+  props.block?.type === "page" ? null : <Collection {...props} />
 const Equation = dynamic(() =>
   import("react-notion-x/build/third-party/equation").then((m) => m.Equation)
 )
@@ -99,7 +106,7 @@ const NotionRenderer: FC<Props> = ({ recordMap }) => {
         recordMap={recordMap}
         components={{
           Code,
-          Collection,
+          Collection: CollectionBlock,
           Equation,
           Modal,
           Pdf,
