@@ -12,6 +12,10 @@ const nextConfig = {
       { protocol: 'https', hostname: 's3-us-west-2.amazonaws.com' },
     ],
   },
+  // /resume has no page; links to it land on About.
+  async redirects() {
+    return [{ source: '/resume', destination: '/about', permanent: true }]
+  },
 };
  
 module.exports = nextConfig;

@@ -2,7 +2,6 @@ import { CONFIG } from "site.config"
 import React from "react"
 import {
   AiOutlineInstagram,
-  AiOutlineGithub,
   AiOutlineMail,
   AiFillLinkedin,
 } from "react-icons/ai"
@@ -13,24 +12,14 @@ const ContactCard: React.FC = () => {
     <>
       <StyledTitle>💬 Contact</StyledTitle>
       <StyledWrapper>
-        {CONFIG.profile.github && (
+        {CONFIG.profile.linkedin && (
           <a
-            href={`https://github.com/${CONFIG.profile.github}`}
+            href={`https://www.linkedin.com/in/${CONFIG.profile.linkedin}`}
             rel="noreferrer"
             target="_blank"
           >
-            <AiOutlineGithub className="icon" />
-            <div className="name">github</div>
-          </a>
-        )}
-        {CONFIG.profile.instagram && (
-          <a
-            href={`https://www.instagram.com/${CONFIG.profile.instagram}`}
-            rel="noreferrer"
-            target="_blank"
-          >
-            <AiOutlineInstagram className="icon" />
-            <div className="name">instagram</div>
+            <AiFillLinkedin className="icon" />
+            <div className="name">LinkedIn</div>
           </a>
         )}
         {CONFIG.profile.email && (
@@ -41,17 +30,17 @@ const ContactCard: React.FC = () => {
             css={{ overflow: "hidden" }}
           >
             <AiOutlineMail className="icon" />
-            <div className="name">email</div>
+            <div className="name">Email</div>
           </a>
         )}
-        {CONFIG.profile.linkedin && (
+        {CONFIG.profile.instagram && (
           <a
-            href={`https://www.linkedin.com/in/${CONFIG.profile.linkedin}`}
+            href={`https://www.instagram.com/${CONFIG.profile.instagram}`}
             rel="noreferrer"
             target="_blank"
           >
-            <AiFillLinkedin className="icon" />
-            <div className="name">linkedin</div>
+            <AiOutlineInstagram className="icon" />
+            <div className="name">Instagram</div>
           </a>
         )}
       </StyledWrapper>
