@@ -62,9 +62,15 @@ export default PostHeader
 
 const StyledWrapper = styled.div`
   .title {
-    font-size: 1.875rem;
-    line-height: 2.25rem;
+    font-size: 1.625rem;
+    line-height: 1.35;
     font-weight: 700;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+
+    @media (min-width: 768px) {
+      font-size: 1.875rem;
+    }
   }
   nav {
     margin-top: 1.5rem;

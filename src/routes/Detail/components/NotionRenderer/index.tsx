@@ -147,12 +147,71 @@ const StyledWrapper = styled.div`
   .notion-page {
     padding: 0;
   }
-  // Phone body text at 17px with roomier lines for Korean, in line with
-  // brunch (17.3px / 1.62), Substack (17px / 1.6) and velog (16px / 1.7).
-  @media (max-width: 767px) {
-    .notion {
-      font-size: 17px;
-      line-height: 1.7;
-    }
+  // Body text is 16px with 28px lines, close to Naver Blog (16px / 1.8).
+  // Paragraphs sit one text size apart, clearly wider than the space between
+  // wrapped lines, so each one reads as its own block on a phone.
+  .notion {
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  // Korean wraps between words instead of inside them; a long URL can still
+  // break anywhere.
+  .notion-text,
+  .notion-h,
+  .notion-quote,
+  .notion-list li {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .notion-text {
+    margin: 0 0 1rem;
+    padding: 0 2px;
+  }
+  // An empty Notion line adds one more paragraph gap, not a full text line.
+  .notion-blank {
+    min-height: 0;
+    height: 1rem;
+    margin: 0;
+    padding: 0;
+  }
+  .notion-h {
+    line-height: 1.4;
+  }
+  .notion-h1 {
+    font-size: 1.625rem;
+    margin: 2.25rem 0 0.75rem;
+  }
+  .notion-h2 {
+    font-size: 1.375rem;
+    margin: 2rem 0 0.75rem;
+  }
+  .notion-h3 {
+    font-size: 1.1875rem;
+    margin: 1.5rem 0 0.5rem;
+  }
+  .notion-quote {
+    font-size: 1.0625rem;
+    margin: 0.5rem 0 1.5rem;
+  }
+  .notion-list {
+    margin: 0 0 0.5rem;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .notion-list li {
+    padding: 0;
+  }
+  .notion-list + .notion-text {
+    margin-top: 1rem;
+  }
+  .notion-asset-wrapper {
+    margin: 0.5rem 0 1.5rem;
+  }
+  .notion-hr {
+    margin: 1rem 0 2rem;
+  }
+  // Gray asides at 4.5:1 contrast on the white page.
+  .notion:not(.dark-mode) .notion-gray {
+    color: #757470;
   }
 `
